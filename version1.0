@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSRS Slayer Quest Randomizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #f39c12;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #bbb;
+            font-size: 0.9em;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .panel h2 {
+            color: #f39c12;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .task-counter {
+            text-align: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: #3498db;
+            margin: 20px 0;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #bbb;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar-container {
+            background: rgba(0,0,0,0.3);
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .reset-btn:hover {
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        .current-quest {
+            background: rgba(243, 156, 18, 0.1);
+            border: 2px solid #f39c12;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .current-quest h3 {
+            color: #f39c12;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+        
+        .quest-details {
+            line-height: 1.8;
+        }
+        
+        .quest-details strong {
+            color: #3498db;
+        }
+        
+        .requirements {
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .requirements ul {
+            margin-left: 20px;
+            margin-top: 5px;
+        }
+        
+        .completed-quests {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .completed-quest-item {
+            background: rgba(46, 204, 113, 0.1);
+            border-left: 3px solid #2ecc71;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 3px;
+        }
+        
+        .completed-quest-item:hover {
+            background: rgba(46, 204, 113, 0.2);
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #777;
+            padding: 40px;
+            font-style: italic;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        
+        .stat-label {
+            color: #bbb;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚔️ OSRS Slayer Quest Challenge ⚔️</h1>
+        <p class="subtitle">Complete 3 slayer tasks, then unlock a random quest or skill!</p>
+        
+        <div class="main-grid">
+            <!-- Left Panel: Task Tracker -->
+            <div class="panel">
+                <h2>📋 Task Progress</h2>
+                <div class="task-counter" id="taskCounter">0</div>
+                <p class="progress-text">Tasks until next quest: <span id="tasksRemaining">3</span></p>
+                
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar" style="width: 0%">0%</div>
+                </div>
+                
+                <div class="button-group">
+                    <button onclick="completeTask()">✓ Complete Task</button>
+                    <button class="reset-btn" onclick="resetProgress()">Reset</button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" id="questsCompleted">0</div>
+                        <div class="stat-label">Quests Completed</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="skillsCompleted">0</div>
+                        <div class="stat-label">Skills Trained</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel: Current Quest -->
+            <div class="panel">
+                <h2>🎲 Current Task</h2>
+                <div id="currentQuestDisplay">
+                    <div class="empty-state">
+                        Complete 3 slayer tasks to roll your first quest or skill!
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Panel: Completed Quests -->
+        <div class="panel">
+            <h2>✅ Completed Tasks</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="color: #3498db; margin-bottom: 10px; font-size: 1.1em;">Quests</h3>
+                    <div class="completed-quests" id="completedQuests" style="max-height: 350px;">
+                        <div class="empty-state">No quests completed yet!</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color: #2ecc71; margin-bottom: 10px; font-size: 1.1em;">Skills</h3>
+                    <div class="completed-quests" id="completedSkills" style="max-height: 350px;">
+                        <div class="empty-state">No skills trained yet!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // OSRS Quest Database (subset - we can add more)
+        const quests = [
+            {
+                name: "Cook's Assistant",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "300 Cooking XP, ability to use the Cook's range"
+            },
+            {
+                name: "Demon Slayer",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "3 Quest Points"
+            },
+            {
+                name: "The Restless Ghost",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1,125 Prayer XP"
+            },
+            {
+                name: "Romeo & Juliet",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "5 Quest Points"
+            },
+            {
+                name: "Sheep Shearer",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "150 Crafting XP"
+            },
+            {
+                name: "Shield of Arrav",
+                difficulty: "Novice",
+                requirements: "None (requires partner)",
+                rewards: "1 Quest Point, 600 Coins"
+            },
+            {
+                name: "Ernest the Chicken",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "4 Quest Points, 300 Coins"
+            },
+            {
+                name: "Vampire Slayer",
+                difficulty: "Novice",
+                requirements: "None (can complete Priest in Peril first)",
+                rewards: "3 Quest Points, 4,825 Attack XP"
+            },
+            {
+                name: "Imp Catcher",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 875 Magic XP, Amulet of accuracy"
+            },
+            {
+                name: "Prince Ali Rescue",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "3 Quest Points"
+            },
+            {
+                name: "Doric's Quest",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 1,300 Mining XP, 180 Coins"
+            },
+            {
+                name: "Black Knights' Fortress",
+                difficulty: "Novice",
+                requirements: "12 Quest Points",
+                rewards: "3 Quest Points"
+            },
+            {
+                name: "Witch's Potion",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 325 Magic XP"
+            },
+            {
+                name: "The Knight's Sword",
+                difficulty: "Intermediate",
+                requirements: "10 Mining (recommended)",
+                rewards: "1 Quest Point, 12,725 Smithing XP"
+            },
+            {
+                name: "Goblin Diplomacy",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "5 Quest Points, 200 Crafting XP"
+            },
+            {
+                name: "Pirate's Treasure",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "2 Quest Points, 450 Coins"
+            },
+            {
+                name: "Rune Mysteries",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, ability to craft runes"
+            },
+            {
+                name: "Misthalin Mystery",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "600 Crafting XP"
+            },
+            {
+                name: "The Corsair Curse",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "2 Quest Points"
+            },
+            {
+                name: "X Marks the Spot",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "300 Coins, Antique lamp"
+            },
+            {
+                name: "Druidic Ritual",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "4 Quest Points, 250 Herblore XP, unlock Herblore"
+            },
+            {
+                name: "Lost City",
+                difficulty: "Experienced",
+                requirements: "31 Crafting, 36 Woodcutting",
+                rewards: "3 Quest Points, access to Zanaris"
+            },
+            {
+                name: "Merlin's Crystal",
+                difficulty: "Intermediate",
+                requirements: "None",
+                rewards: "6 Quest Points"
+            },
+            {
+                name: "Dragon Slayer I",
+                difficulty: "Experienced",
+                requirements: "32 Quest Points",
+                rewards: "2 Quest Points, 18,650 Strength & Defence XP, ability to wear rune & dragon platebody"
+            },
+            {
+                name: "Priest in Peril",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 1,406 Prayer XP, access to Morytania"
+            },
+            {
+                name: "Nature Spirit",
+                difficulty: "Novice",
+                requirements: "18 Crafting, Priest in Peril, The Restless Ghost",
+                rewards: "2 Quest Points, 3,000 Crafting XP"
+            },
+            {
+                name: "Tree Gnome Village",
+                difficulty: "Intermediate",
+                requirements: "None",
+                rewards: "2 Quest Points, 11,450 Attack XP"
+            },
+            {
+                name: "The Grand Tree",
+                difficulty: "Experienced",
+                requirements: "25 Agility, Tree Gnome Village",
+                rewards: "5 Quest Points, 18,400 Agility XP, 7,900 Attack XP"
+            },
+            {
+                name: "Fight Arena",
+                difficulty: "Experienced",
+                requirements: "None",
+                rewards: "2 Quest Points, 12,175 Attack XP, 2,175 Thieving XP"
+            },
+            {
+                name: "Hazeel Cult",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 1,500 Thieving XP"
+            },
+            {
+                name: "Sheep Herder",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "4 Quest Points, 3,100 Herblore XP"
+            },
+            {
+                name: "Plague City",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 2,425 Mining XP"
+            },
+            {
+                name: "Biohazard",
+                difficulty: "Novice",
+                requirements: "Plague City",
+                rewards: "3 Quest Points, 1,250 Thieving XP"
+            },
+            {
+                name: "Waterfall Quest",
+                difficulty: "Intermediate",
+                requirements: "None",
+                rewards: "1 Quest Point, 13,750 Attack XP, 13,750 Strength XP"
+            },
+            {
+                name: "Witch's House",
+                difficulty: "Intermediate",
+                requirements: "None",
+                rewards: "4 Quest Points, 6,325 Hitpoints XP"
+            },
+            {
+                name: "Murder Mystery",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "3 Quest Points, 1,406 Crafting XP"
+            },
+            {
+                name: "The Dig Site",
+                difficulty: "Intermediate",
+                requirements: "10 Agility, 10 Herblore, 25 Thieving",
+                rewards: "2 Quest Points, 15,300 Mining XP, 2,000 Herblore XP"
+            },
+            {
+                name: "Gertrude's Cat",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 1,525 Cooking XP, ability to raise cats"
+            },
+            {
+                name: "Legends' Quest",
+                difficulty: "Master",
+                requirements: "107 Quest Points, 50+ in multiple skills",
+                rewards: "4 Quest Points, 30,000 XP in 4 skills, access to Legends' Guild"
+            },
+            {
+                name: "Monkey Madness I",
+                difficulty: "Master",
+                requirements: "Tree Gnome Village, The Grand Tree",
+                rewards: "3 Quest Points, 35,000 Attack & Defence XP, ability to wield dragon scimitar"
+            },
+            {
+                name: "Heroes' Quest",
+                difficulty: "Master",
+                requirements: "55 Quest Points, 53 Cooking, 53 Fishing, 25 Herblore, Shield of Arrav, Lost City, Merlin's Crystal, Dragon Slayer I",
+                rewards: "1 Quest Point, skill XP lamps, access to Heroes' Guild"
+            },
+            {
+                name: "Underground Pass",
+                difficulty: "Experienced",
+                requirements: "25 Ranged, Biohazard",
+                rewards: "5 Quest Points, access to Tirannwn"
+            },
+            {
+                name: "Observatory Quest",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "2 Quest Points, 2,250 Crafting XP"
+            },
+            {
+                name: "The Tourist Trap",
+                difficulty: "Intermediate",
+                requirements: "10 Fletching, 20 Smithing",
+                rewards: "2 Quest Points, 4,650 Agility & Fletching XP, 4,800 Smithing XP"
+            },
+            {
+                name: "Watchtower",
+                difficulty: "Intermediate",
+                requirements: "15 Magic, 15 Thieving, 25 Agility, 14 Herblore, 40 Mining",
+                rewards: "4 Quest Points, 15,250 Magic XP"
+            },
+            {
+                name: "Dwarf Cannon",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 750 Crafting XP, ability to use dwarf multicannon"
+            },
+            {
+                name: "Murder Mystery",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "3 Quest Points, 1,406 Crafting XP"
+            },
+            {
+                name: "Fremennik Trials",
+                difficulty: "Intermediate",
+                requirements: "25 Fletching, 40 Woodcutting (can be boosted)",
+                rewards: "3 Quest Points, 2,812.4 XP in multiple skills"
+            },
+            {
+                name: "Horror from the Deep",
+                difficulty: "Experienced",
+                requirements: "35 Agility, Alfred Grimhand's Barcrawl",
+                rewards: "2 Quest Points, 4,662.5 Ranged & Magic XP"
+            },
+            {
+                name: "Throne of Miscellania",
+                difficulty: "Experienced",
+                requirements: "Fremennik Trials, Heroes' Quest",
+                rewards: "1 Quest Point, access to Managing Miscellania"
+            },
+            {
+                name: "Animal Magnetism",
+                difficulty: "Intermediate",
+                requirements: "18 Slayer, 19 Crafting, 30 Ranged, 35 Woodcutting, The Restless Ghost, Ernest the Chicken, Priest in Peril",
+                rewards: "1 Quest Point, 1,000 Crafting XP, ability to create Ava's devices"
+            },
+            {
+                name: "Fairytale I - Growing Pains",
+                difficulty: "Experienced",
+                requirements: "Nature Spirit, Lost City",
+                rewards: "2 Quest Points, 3,500 Farming XP, 1,000 Attack XP"
+            },
+            {
+                name: "Fairytale II - Cure a Queen",
+                difficulty: "Experienced",
+                requirements: "49 Farming, 57 Herblore, Fairytale I",
+                rewards: "2 Quest Points, 3,500 Herblore XP, access to fairy rings"
+            },
+            {
+                name: "Haunted Mine",
+                difficulty: "Experienced",
+                requirements: "15 Agility, 35 Crafting, Priest in Peril",
+                rewards: "2 Quest Points, 22,000 Strength XP"
+            },
+            {
+                name: "Troll Stronghold",
+                difficulty: "Experienced",
+                requirements: "15 Agility, 43 Prayer, Death Plateau",
+                rewards: "1 Quest Point, 10,000 Agility XP"
+            },
+            {
+                name: "Scorpion Catcher",
+                difficulty: "Intermediate",
+                requirements: "31 Prayer, Alfred Grimhand's Barcrawl",
+                rewards: "1 Quest Point, 6,625 Strength XP"
+            },
+            {
+                name: "Sea Slug",
+                difficulty: "Intermediate",
+                requirements: "30 Firemaking",
+                rewards: "1 Quest Point, 7,175 Fishing XP"
+            },
+            {
+                name: "A Tail of Two Cats",
+                difficulty: "Intermediate",
+                requirements: "Gertrude's Cat (must have raised a cat to full grown)",
+                rewards: "2 Quest Points, 2,500 Cooking XP"
+            },
+            {
+                name: "Icthlarin's Little Helper",
+                difficulty: "Intermediate",
+                requirements: "Gertrude's Cat",
+                rewards: "2 Quest Points, 4,500 Agility, Thieving & Woodcutting XP"
+            },
+            {
+                name: "Tears of Guthix",
+                difficulty: "Intermediate",
+                requirements: "43 Quest Points, 49 Firemaking, 20 Crafting, 20 Mining",
+                rewards: "1 Quest Point, access to Tears of Guthix minigame"
+            },
+            {
+                name: "Zogre Flesh Eaters",
+                difficulty: "Intermediate",
+                requirements: "30 Ranged, 30 Fletching, 8 Herblore, 4 Smithing, Big Chompy Bird Hunting, Jungle Potion",
+                rewards: "1 Quest Point, 2,000 Ranged & Fletching XP"
+            },
+            {
+                name: "The Lost Tribe",
+                difficulty: "Intermediate",
+                requirements: "17 Agility, 13 Mining, 13 Thieving, Goblin Diplomacy, Rune Mysteries",
+                rewards: "1 Quest Point, 3,000 Mining XP"
+            },
+            {
+                name: "The Giant Dwarf",
+                difficulty: "Intermediate",
+                requirements: "12 Crafting, 16 Firemaking, 33 Magic, 14 Thieving",
+                rewards: "2 Quest Points, 2,500 Crafting, Firemaking, Magic & Thieving XP"
+            },
+            {
+                name: "Recruitment Drive",
+                difficulty: "Novice",
+                requirements: "12 Quest Points, Black Knights' Fortress, Druidic Ritual",
+                rewards: "1 Quest Point, 1,000 Agility, Herblore & Prayer XP"
+            },
+            {
+                name: "Mourning's End Part I",
+                difficulty: "Master",
+                requirements: "60 Ranged, 50 Thieving, Roving Elves, Big Chompy Bird Hunting, Sheep Herder",
+                rewards: "2 Quest Points, 25,000 Hitpoints XP, 25,000 Thieving XP"
+            },
+            {
+                name: "Forgettable Tale of a Drunken Dwarf",
+                difficulty: "Intermediate",
+                requirements: "22 Cooking, 17 Farming, The Giant Dwarf, Fishing Contest",
+                rewards: "2 Quest Points, 5,000 Cooking & Farming XP"
+            },
+            {
+                name: "Garden of Tranquillity",
+                difficulty: "Intermediate",
+                requirements: "25 Farming, Creature of Fenkenstrain",
+                rewards: "2 Quest Points, 5,000 Farming XP"
+            },
+            {
+                name: "A Soul's Bane",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 500 Defence, Hitpoints, Attack & Strength XP"
+            },
+            {
+                name: "Rag and Bone Man I",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 500 Cooking, Prayer & Slayer XP"
+            },
+            {
+                name: "Rag and Bone Man II",
+                difficulty: "Intermediate",
+                requirements: "40 Slayer, Rag and Bone Man I, various quest requirements",
+                rewards: "1 Quest Point, 5,000 Cooking, Prayer & Slayer XP"
+            },
+            {
+                name: "Swan Song",
+                difficulty: "Master",
+                requirements: "62 Fishing, 62 Cooking, 45 Smithing, 42 Firemaking, 40 Crafting, One Small Favour, Garden of Tranquillity",
+                rewards: "2 Quest Points, 10,000 Magic, Prayer & Fishing XP"
+            },
+            {
+                name: "Royal Trouble",
+                difficulty: "Experienced",
+                requirements: "40 Agility, 40 Slayer, Throne of Miscellania",
+                rewards: "1 Quest Point, 5,000 Hitpoints XP"
+            },
+            {
+                name: "Death Plateau",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 3,000 Attack XP"
+            },
+            {
+                name: "Troll Romance",
+                difficulty: "Experienced",
+                requirements: "28 Agility, Troll Stronghold",
+                rewards: "2 Quest Points, 8,000 Agility XP"
+            },
+            {
+                name: "In Search of the Myreque",
+                difficulty: "Intermediate",
+                requirements: "25 Agility, Nature Spirit",
+                rewards: "2 Quest Points, 600 Agility XP"
+            },
+            {
+                name: "Creature of Fenkenstrain",
+                difficulty: "Intermediate",
+                requirements: "25 Thieving, 20 Crafting, Priest in Peril, The Restless Ghost",
+                rewards: "2 Quest Points, 1,000 Thieving XP"
+            },
+            {
+                name: "Roving Elves",
+                difficulty: "Master",
+                requirements: "56 Agility, Regicide, Waterfall Quest",
+                rewards: "1 Quest Point, 10,000 Agility XP, ability to get crystal bow"
+            },
+            {
+                name: "Ghosts Ahoy",
+                difficulty: "Intermediate",
+                requirements: "25 Cooking, 20 Agility, Priest in Peril, The Restless Ghost",
+                rewards: "2 Quest Points, 2,400 Prayer XP, Ectophial"
+            },
+            {
+                name: "One Small Favour",
+                difficulty: "Experienced",
+                requirements: "36 Agility, 25 Crafting, 18 Herblore, 30 Smithing, Druidic Ritual, Shilo Village, Rune Mysteries",
+                rewards: "2 Quest Points, XP lamps"
+            },
+            {
+                name: "Mountain Daughter",
+                difficulty: "Intermediate",
+                requirements: "None",
+                rewards: "2 Quest Points, 1,000 Attack & Prayer XP"
+            },
+            {
+                name: "Between a Rock...",
+                difficulty: "Experienced",
+                requirements: "30 Defence, 40 Mining, 50 Smithing, Dwarf Cannon, Fishing Contest",
+                rewards: "2 Quest Points, 5,000 Defence & Smithing XP"
+            },
+            {
+                name: "The Feud",
+                difficulty: "Intermediate",
+                requirements: "30 Thieving",
+                rewards: "1 Quest Point, 15,000 Thieving XP"
+            },
+            {
+                name: "The Golem",
+                difficulty: "Intermediate",
+                requirements: "20 Crafting, 25 Thieving",
+                rewards: "1 Quest Point, 1,000 Crafting XP"
+            },
+            {
+                name: "Desert Treasure I",
+                difficulty: "Master",
+                requirements: "53 Thieving, 50 Firemaking, 10 Slayer, 50 Magic, The Dig Site, Temple of Ikov, The Tourist Trap, Troll Stronghold, Death Plateau, Priest in Peril, Waterfall Quest",
+                rewards: "3 Quest Points, 20,000 Magic XP, access to Ancient Magicks"
+            },
+            {
+                name: "Icthlarins Little Helper",
+                difficulty: "Intermediate",
+                requirements: "Gertrude's Cat",
+                rewards: "2 Quest Points, 4,500 Agility, Woodcutting & Thieving XP"
+            },
+            {
+                name: "Lunar Diplomacy",
+                difficulty: "Experienced",
+                requirements: "61 Crafting, 40 Defence, 49 Firemaking, 65 Magic, 60 Mining, 55 Woodcutting, Fremennik Trials, The Fremennik Isles, Lost City, Rune Mysteries, Shilo Village",
+                rewards: "2 Quest Points, 5,000 Magic XP, access to Lunar spellbook"
+            },
+            {
+                name: "Dream Mentor",
+                difficulty: "Master",
+                requirements: "85 Combat, Lunar Diplomacy, Eadgar's Ruse",
+                rewards: "2 Quest Points, 15,000 Hitpoints & Magic XP"
+            },
+            {
+                name: "What Lies Below",
+                difficulty: "Intermediate",
+                requirements: "35 Runecraft",
+                rewards: "1 Quest Point, 8,000 Runecraft XP"
+            },
+            {
+                name: "Darkness of Hallowvale",
+                difficulty: "Experienced",
+                requirements: "5 Construction, 20 Mining, 22 Thieving, 32 Crafting, 33 Magic, 40 Agility, 40 Strength, 26 Herblore, In Aid of the Myreque",
+                rewards: "2 Quest Points, 7,000 Agility, Construction & Thieving XP"
+            },
+            {
+                name: "A Taste of Hope",
+                difficulty: "Experienced",
+                requirements: "48 Crafting, 45 Agility, 40 Attack, 40 Herblore, 38 Slayer, Darkness of Hallowvale",
+                rewards: "1 Quest Point, 2,500 Agility, Attack, Crafting XP"
+            },
+            {
+                name: "In Aid of the Myreque",
+                difficulty: "Intermediate",
+                requirements: "25 Crafting, 15 Mining, 7 Magic, In Search of the Myreque",
+                rewards: "2 Quest Points, 2,000 Crafting & Mining XP"
+            },
+            {
+                name: "Recipe for Disaster",
+                difficulty: "Special",
+                requirements: "Multiple subquests with varying requirements",
+                rewards: "10 Quest Points total, access to Culinaromancer's Chest"
+            },
+            {
+                name: "Client of Kourend",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 500 XP in each Kourend house favor"
+            },
+            {
+                name: "Architectural Alliance",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "XP lamps and favor in each house"
+            },
+            {
+                name: "Depths of Despair",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 1,500 Agility XP"
+            },
+            {
+                name: "The Queen of Thieves",
+                difficulty: "Novice",
+                requirements: "20 Thieving",
+                rewards: "1 Quest Point, 3,000 Thieving XP"
+            },
+            {
+                name: "The Forsaken Tower",
+                difficulty: "Novice",
+                requirements: "None",
+                rewards: "1 Quest Point, 500 Agility & Thieving XP"
+            },
+            {
+                name: "The Ascent of Arceuus",
+                difficulty: "Novice",
+                requirements: "12 Hunter",
+                rewards: "1 Quest Point, 1,500 Hunter XP"
+            },
+            {
+                name: "Dragon Slayer II",
+                difficulty: "Master",
+                requirements: "200 Quest Points, 75 Magic, 70 Smithing, 68 Mining, 62 Crafting, 60 Agility, 60 Thieving, 50 Construction, 50 Hitpoints, many quest requirements",
+                rewards: "5 Quest Points, 25,000 XP lamps, ability to craft dragonfire ward"
+            },
+            {
+                name: "Monkey Madness II",
+                difficulty: "Master",
+                requirements: "69 Slayer, 70 Crafting, 60 Hunter, 55 Agility, 55 Thieving, Enlightened Journey, The Grand Tree, Watchtower",
+                rewards: "4 Quest Points, 50,000 Agility XP, 50,000 Thieving XP"
+            },
+            {
+                name: "Making Friends with My Arm",
+                difficulty: "Master",
+                requirements: "68 Agility, 72 Mining, 66 Firemaking, 35 Construction, The Fremennik Isles, Troll Stronghold, My Arm's Big Adventure",
+                rewards: "2 Quest Points, 10,000 Agility, Construction, Mining XP"
+            },
+            {
+                name: "Song of the Elves",
+                difficulty: "Grandmaster",
+                requirements: "70 Agility, 70 Construction, 70 Farming, 70 Herblore, 70 Hunter, 70 Mining, 70 Smithing, 70 Woodcutting, many quest requirements",
+                rewards: "4 Quest Points, 20,000 XP in 8 skills, access to Prifddinas"
+            }
+        ];
+
+        // Skills for training
+        const skills = [
+            { name: "Agility", icon: "🏃", levels: 10, locked: false },
+            { name: "Construction", icon: "🏠", levels: 10, locked: false },
+            { name: "Cooking", icon: "🍳", levels: 10, locked: false },
+            { name: "Crafting", icon: "✂️", levels: 10, locked: false },
+            { name: "Farming", icon: "🌾", levels: 5, locked: false },
+            { name: "Firemaking", icon: "🔥", levels: 10, locked: false },
+            { name: "Fishing", icon: "🎣", levels: 10, locked: false },
+            { name: "Fletching", icon: "🏹", levels: 10, locked: false },
+            { name: "Herblore", icon: "🧪", levels: 10, locked: true, unlockQuest: "Druidic Ritual" },
+            { name: "Hunter", icon: "🦌", levels: 10, locked: false },
+            { name: "Mining", icon: "⛏️", levels: 10, locked: false },
+            { name: "Prayer", icon: "🙏", levels: 10, locked: false },
+            { name: "Runecraft", icon: "✨", levels: 10, locked: true, unlockQuest: "Rune Mysteries" },
+            { name: "Sailing", icon: "⛵", levels: 10, locked: false },
+            { name: "Smithing", icon: "🔨", levels: 10, locked: false },
+            { name: "Thieving", icon: "🗡️", levels: 10, locked: false },
+            { name: "Woodcutting", icon: "🪓", levels: 10, locked: false }
+        ];
+
+        let taskCount = 0;
+        let currentTask = null; // Can be either quest or skill
+        let currentTaskType = null; // 'quest' or 'skill'
+        let completedQuestsList = [];
+        let completedSkillsList = [];
+        let questsRolled = 0;
+        let skillsRolled = 0;
+        let skipPenaltyTasks = 0; // Track penalty tasks
+        let skillLevels = {}; // Track current level for each skill
+        let unlockedSkills = {}; // Track which skills are unlocked
+
+        const TRACKER_VERSION = "3.4"; // Increment this to reset all saved data
+
+        // Initialize skill levels
+        function initializeSkillLevels() {
+            if (Object.keys(skillLevels).length === 0) {
+                skills.forEach(skill => {
+                    skillLevels[skill.name] = 0;
+                    // Skills start unlocked unless marked as locked
+                    if (unlockedSkills[skill.name] === undefined) {
+                        unlockedSkills[skill.name] = !skill.locked;
+                    }
+                });
+            }
+        }
+
+        // Load saved state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('osrsSlayerTracker');
+            if (saved) {
+                const state = JSON.parse(saved);
+                
+                // Check version - if different, reset everything
+                if (state.version !== TRACKER_VERSION) {
+                    console.log('New version detected, resetting progress...');
+                    localStorage.removeItem('osrsSlayerTracker');
+                    initializeSkillLevels();
+                    return;
+                }
+                
+                taskCount = state.taskCount || 0;
+                currentTask = state.currentTask || null;
+                currentTaskType = state.currentTaskType || null;
+                completedQuestsList = state.completedQuests || [];
+                completedSkillsList = state.completedSkills || [];
+                questsRolled = state.questsRolled || 0;
+                skillsRolled = state.skillsRolled || 0;
+                showingChoice = state.showingChoice || false;
+                previewQuest = state.previewQuest || null;
+                previewSkill = state.previewSkill || null;
+                skipPenaltyTasks = state.skipPenaltyTasks || 0;
+                skillLevels = state.skillLevels || {};
+                unlockedSkills = state.unlockedSkills || {};
+                initializeSkillLevels();
+                updateDisplay();
+            } else {
+                initializeSkillLevels();
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            const state = {
+                version: TRACKER_VERSION,
+                taskCount,
+                currentTask,
+                currentTaskType,
+                completedQuests: completedQuestsList,
+                completedSkills: completedSkillsList,
+                questsRolled,
+                skillsRolled,
+                showingChoice,
+                previewQuest,
+                previewSkill,
+                skipPenaltyTasks,
+                skillLevels,
+                unlockedSkills
+            };
+            localStorage.setItem('osrsSlayerTracker', JSON.stringify(state));
+        }
+
+        let showingChoice = false;
+        let previewQuest = null;
+        let previewSkill = null;
+
+        function completeTask() {
+            taskCount++;
+            
+            // Handle skip penalty first
+            if (skipPenaltyTasks > 0) {
+                skipPenaltyTasks--;
+                updateDisplay();
+                saveState();
+                return; // Don't roll new task yet
+            }
+            
+            // Check if it's time to show quest/skill choice
+            if (taskCount % 3 === 0 && !currentTask) {
+                showingChoice = true;
+                // Pre-roll both options
+                rollPreviewOptions();
+            }
+            
+            updateDisplay();
+            saveState();
+        }
+
+        function rollPreviewOptions() {
+            // Roll a preview quest
+            const availableQuests = quests.filter(q => 
+                !completedQuestsList.some(cq => cq.name === q.name)
+            );
+            
+            if (availableQuests.length > 0) {
+                // Check if we have any locked skills that need unlocking
+                const lockedSkillsNeedingUnlock = skills.filter(skill => 
+                    skill.locked && !unlockedSkills[skill.name]
+                );
+                
+                // Find unlock quests that are available
+                const unlockQuestsAvailable = availableQuests.filter(q =>
+                    lockedSkillsNeedingUnlock.some(skill => skill.unlockQuest === q.name)
+                );
+                
+                // If we're early game (less than 15 quests rolled) and have unlock quests available,
+                // 70% chance to prioritize an unlock quest
+                if (questsRolled < 15 && unlockQuestsAvailable.length > 0 && Math.random() < 0.7) {
+                    const randomIndex = Math.floor(Math.random() * unlockQuestsAvailable.length);
+                    previewQuest = unlockQuestsAvailable[randomIndex];
+                } else {
+                    // Normal random quest selection
+                    const randomIndex = Math.floor(Math.random() * availableQuests.length);
+                    previewQuest = availableQuests[randomIndex];
+                }
+            }
+            
+            // Roll a preview skill - can be any skill now
+            const randomIndex = Math.floor(Math.random() * skills.length);
+            const baseSkill = skills[randomIndex];
+            const currentLevel = skillLevels[baseSkill.name] || 0;
+            const isUnlocked = unlockedSkills[baseSkill.name] === true;
+            
+            // Calculate the next level bracket
+            let startLevel, endLevel;
+            
+            if (currentLevel === 0) {
+                startLevel = 1;
+                endLevel = baseSkill.levels;
+            } else {
+                startLevel = currentLevel + 1;
+                endLevel = currentLevel + baseSkill.levels;
+            }
+            
+            previewSkill = {
+                ...baseSkill,
+                startLevel: startLevel,
+                endLevel: endLevel,
+                isUnlocked: isUnlocked
+            };
+        }
+
+        function chooseQuest() {
+            showingChoice = false;
+            if (previewQuest) {
+                currentTask = previewQuest;
+                currentTaskType = 'quest';
+                questsRolled++;
+                previewQuest = null;
+                previewSkill = null;
+                updateDisplay();
+                saveState();
+            }
+        }
+
+        function chooseSkill() {
+            showingChoice = false;
+            if (previewSkill) {
+                // Check if skill is locked
+                if (!previewSkill.isUnlocked) {
+                    alert(`🔒 ${previewSkill.name} is locked! Complete "${previewSkill.unlockQuest}" first.`);
+                    showingChoice = true; // Go back to choice screen
+                    updateDisplay();
+                    return;
+                }
+                
+                currentTask = previewSkill;
+                currentTaskType = 'skill';
+                skillsRolled++;
+                previewQuest = null;
+                previewSkill = null;
+                updateDisplay();
+                saveState();
+            }
+        }
+
+        function markTaskComplete() {
+            if (currentTask && currentTaskType === 'quest') {
+                completedQuestsList.push({
+                    name: currentTask.name,
+                    completedAt: new Date().toLocaleString()
+                });
+                
+                // Check if this quest unlocks any skills
+                skills.forEach(skill => {
+                    if (skill.locked && skill.unlockQuest === currentTask.name) {
+                        unlockedSkills[skill.name] = true;
+                        alert(`🎉 ${skill.icon} ${skill.name} is now unlocked!`);
+                    }
+                });
+                
+            } else if (currentTask && currentTaskType === 'skill') {
+                // Update skill level
+                skillLevels[currentTask.name] = currentTask.endLevel;
+                
+                completedSkillsList.push({
+                    name: currentTask.name,
+                    icon: currentTask.icon,
+                    levels: currentTask.levels,
+                    startLevel: currentTask.startLevel,
+                    endLevel: currentTask.endLevel,
+                    completedAt: new Date().toLocaleString()
+                });
+            }
+            currentTask = null;
+            currentTaskType = null;
+            updateDisplay();
+            saveState();
+        }
+
+        function skipTask() {
+            console.log('skipTask called, currentTask:', currentTask);
+            if (!currentTask) {
+                console.log('No current task to skip');
+                return;
+            }
+            
+            // Punishment: Must complete 5 extra slayer tasks before next quest/skill
+            skipPenaltyTasks = 5;
+            alert("⚠️ SKIP PUNISHMENT: You must complete 5 EXTRA slayer tasks before your next quest/skill roll!");
+            
+            currentTask = null;
+            currentTaskType = null;
+            previewQuest = null;
+            previewSkill = null;
+            showingChoice = false;
+            
+            updateDisplay();
+            saveState();
+        }
+
+        function updateDisplay() {
+            // Update task counter
+            document.getElementById('taskCounter').textContent = taskCount;
+            
+            // Update tasks remaining - factor in penalty
+            let remaining;
+            if (skipPenaltyTasks > 0) {
+                remaining = skipPenaltyTasks;
+            } else {
+                remaining = (currentTask || showingChoice) ? 0 : 3 - (taskCount % 3);
+            }
+            document.getElementById('tasksRemaining').textContent = remaining;
+            
+            // Update progress bar - show penalty in red
+            let progress;
+            if (skipPenaltyTasks > 0) {
+                progress = 0; // Show no progress during penalty
+            } else {
+                progress = (currentTask || showingChoice) ? 100 : ((taskCount % 3) / 3) * 100;
+            }
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = progress > 0 ? Math.round(progress) + '%' : '';
+            
+            // Change bar color if penalty active
+            if (skipPenaltyTasks > 0) {
+                progressBar.style.background = 'linear-gradient(90deg, #e74c3c, #c0392b)';
+            } else {
+                progressBar.style.background = 'linear-gradient(90deg, #3498db, #2ecc71)';
+            }
+            
+            // Update stats
+            document.getElementById('questsCompleted').textContent = completedQuestsList.length;
+            document.getElementById('skillsCompleted').textContent = completedSkillsList.length;
+            
+            // Update current task display
+            const taskDisplay = document.getElementById('currentQuestDisplay');
+            
+            // Show penalty message if active
+            if (skipPenaltyTasks > 0) {
+                taskDisplay.innerHTML = `
+                    <div class="current-quest" style="border-color: #e74c3c;">
+                        <h3 style="color: #e74c3c;">⚠️ SKIP PENALTY ACTIVE</h3>
+                        <div class="quest-details">
+                            <p style="font-size: 1.3em; margin: 20px 0; color: #e74c3c;">
+                                Complete <strong>${skipPenaltyTasks}</strong> more penalty task${skipPenaltyTasks > 1 ? 's' : ''}!
+                            </p>
+                            <p style="color: #bbb; font-size: 0.9em;">You skipped a challenge. Complete the penalty before rolling again.</p>
+                        </div>
+                    </div>
+                `;
+            } else if (showingChoice) {
+                const questButton = previewQuest ? `${previewQuest.name}` : 'Random Quest';
+                
+                let skillButton, skillExtra = '';
+                if (previewSkill) {
+                    if (previewSkill.isUnlocked) {
+                        skillButton = `${previewSkill.icon} ${previewSkill.name} (${previewSkill.startLevel}→${previewSkill.endLevel})`;
+                    } else {
+                        skillButton = `${previewSkill.icon} ${previewSkill.name} 🔒`;
+                        skillExtra = `<div style="font-size: 0.8em; color: #e74c3c; margin-top: 5px;">Locked: Complete "${previewSkill.unlockQuest}" first</div>`;
+                    }
+                } else {
+                    skillButton = 'Random Skill';
+                }
+                
+                const questReqs = previewQuest ? `<div style="font-size: 0.85em; color: #bbb; margin-top: 5px;">Reqs: ${previewQuest.requirements}</div>` : '';
+                
+                taskDisplay.innerHTML = `
+                    <div class="current-quest">
+                        <h3>🎲 Choose Your Challenge!</h3>
+                        <div class="quest-details">
+                            <p style="font-size: 1.1em; margin: 20px 0; color: #bbb;">
+                                Pick one to complete:
+                            </p>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                            <div style="display: flex; flex-direction: column;">
+                                <button onclick="chooseQuest()" style="padding: 20px 15px; font-size: 0.95em; height: auto; white-space: normal;">
+                                    <div style="font-size: 1.1em; margin-bottom: 8px;">📜 ${questButton}</div>
+                                    ${questReqs}
+                                </button>
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <button onclick="chooseSkill()" style="background: linear-gradient(135deg, ${previewSkill && !previewSkill.isUnlocked ? '#95a5a6, #7f8c8d' : '#2ecc71, #27ae60'}); padding: 20px 15px; font-size: 0.95em; height: auto; white-space: normal;" ${previewSkill && !previewSkill.isUnlocked ? 'disabled' : ''}>
+                                    <div style="font-size: 1.1em;">${skillButton}</div>
+                                    ${skillExtra}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTask && currentTaskType === 'quest') {
+                taskDisplay.innerHTML = `
+                    <div class="current-quest">
+                        <h3>📜 ${currentTask.name}</h3>
+                        <div class="quest-details">
+                            <p style="font-size: 1.2em; margin: 20px 0;"><strong>Complete this quest!</strong></p>
+                            <p style="color: #bbb; font-size: 0.9em;"><strong>Difficulty:</strong> ${currentTask.difficulty}</p>
+                            <div class="requirements" style="margin-top: 15px;">
+                                <strong>Requirements:</strong> ${currentTask.requirements}
+                            </div>
+                            <p style="margin-top: 10px; color: #bbb; font-size: 0.9em;"><strong>Rewards:</strong> ${currentTask.rewards}</p>
+                        </div>
+                        <div class="button-group" style="margin-top: 20px;">
+                            <button onclick="markTaskComplete()">✓ Complete Quest</button>
+                            <button class="reset-btn" onclick="skipTask()">Skip</button>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTask && currentTaskType === 'skill') {
+                taskDisplay.innerHTML = `
+                    <div class="current-quest">
+                        <h3>${currentTask.icon} ${currentTask.name}</h3>
+                        <div class="quest-details">
+                            <p style="font-size: 1.2em; margin: 20px 0;">Train from <strong style="color: #2ecc71;">${currentTask.startLevel}→${currentTask.endLevel}</strong></p>
+                            <p style="color: #bbb; font-size: 0.9em;">No slayer allowed until you reach level ${currentTask.endLevel}!</p>
+                        </div>
+                        <div class="button-group" style="margin-top: 20px;">
+                            <button onclick="markTaskComplete()">✓ Complete Training</button>
+                            <button class="reset-btn" onclick="skipTask()">Skip</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                taskDisplay.innerHTML = `
+                    <div class="empty-state">
+                        ${taskCount === 0 ? 'Complete 3 slayer tasks to choose your first challenge!' : 'Complete ' + remaining + ' more task(s) to choose your next challenge!'}
+                    </div>
+                `;
+            }
+            
+            // Update completed quests
+            const completedQuestsDisplay = document.getElementById('completedQuests');
+            if (completedQuestsList.length === 0) {
+                completedQuestsDisplay.innerHTML = '<div class="empty-state">No quests completed yet!</div>';
+            } else {
+                completedQuestsDisplay.innerHTML = completedQuestsList
+                    .slice()
+                    .reverse()
+                    .map(quest => `
+                        <div class="completed-quest-item">
+                            <strong>📜 ${quest.name}</strong>
+                            <div style="font-size: 0.85em; color: #aaa; margin-top: 5px;">
+                                ${quest.completedAt}
+                            </div>
+                        </div>
+                    `).join('');
+            }
+            
+            // Update completed skills
+            const completedSkillsDisplay = document.getElementById('completedSkills');
+            if (completedSkillsList.length === 0) {
+                completedSkillsDisplay.innerHTML = '<div class="empty-state">No skills trained yet!</div>';
+            } else {
+                completedSkillsDisplay.innerHTML = completedSkillsList
+                    .slice()
+                    .reverse()
+                    .map(skill => `
+                        <div class="completed-quest-item">
+                            <strong>${skill.icon} ${skill.name} (${skill.startLevel}→${skill.endLevel})</strong>
+                            <div style="font-size: 0.85em; color: #aaa; margin-top: 5px;">
+                                ${skill.completedAt}
+                            </div>
+                        </div>
+                    `).join('');
+            }
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone!')) {
+                taskCount = 0;
+                currentTask = null;
+                currentTaskType = null;
+                completedQuestsList = [];
+                completedSkillsList = [];
+                questsRolled = 0;
+                skillsRolled = 0;
+                showingChoice = false;
+                previewQuest = null;
+                previewSkill = null;
+                skipPenaltyTasks = 0;
+                skillLevels = {};
+                unlockedSkills = {};
+                initializeSkillLevels();
+                updateDisplay();
+                saveState();
+            }
+        }
+
+        // Initialize on page load
+        loadState();
+    </script>
+</body>
+</html>
